@@ -48,6 +48,7 @@ jobs:
             binstall:
               - Cargo.toml
               - examples/check-binstall.rs
+              - .github/actions/cargo-download-cache/action.yml
               - .github/workflows/cargo-binstall.yml
               - .github/workflows/ci.yml
             media:
@@ -118,6 +119,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
           toolchain: stable
+      - uses: ./.github/actions/cargo-download-cache
       - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029 # v1
         with:
           version: v2.1.1
@@ -163,6 +165,9 @@ jobs:
         with:
           toolchain: stable
           components: rustfmt, clippy
+
+      - id: cargo-downloads
+        uses: ./.github/actions/cargo-download-cache
 
       - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029 # v1
         with:
@@ -213,6 +218,16 @@ jobs:
           cargo fmt --manifest-path tools/release/Cargo.toml --check
           cargo clippy --locked --all-targets --manifest-path tools/release/Cargo.toml -- -D warnings
           cargo test --locked --manifest-path tools/release/Cargo.toml
+
+      # Only main's full Cargo checks save the shared archive cache.
+      - name: Save Cargo downloads
+        if: >-
+          github.repository == 'pederbe/ripscope' && github.ref == 'refs/heads/main' &&
+          steps.cargo-downloads.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.CARGO_HOME }}/registry/cache
+          key: ${{ steps.cargo-downloads.outputs.cache-key }}
 
   website:
     needs: changes
