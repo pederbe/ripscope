@@ -6,6 +6,18 @@ All notable changes are recorded here. The format follows
 index format or command-line behavior, and its entry says so.
 
 ## [Unreleased]
+## [0.3.5] - 2026-12-04
+
+### Dependencies
+
+- Update daily dependencies ([#166](https://github.com/pederbe/ripscope/pull/166))
+- Update daily dependencies ([#169](https://github.com/pederbe/ripscope/pull/169))
+- Update blake3, node, sha2 ([#170](https://github.com/pederbe/ripscope/pull/170))
+- Update actions/setup-node, taiki-e/install-action, winx, wrangler ([#171](https://github.com/pederbe/ripscope/pull/171))
+- Update docker.io/library/ubuntu, hotpath ([#174](https://github.com/pederbe/ripscope/pull/174))
+
+[Full comparison](https://github.com/pederbe/ripscope/compare/v0.3.4...v0.3.5)
+
 ## [0.3.4] - 2026-11-26
 
 ### Dependencies
