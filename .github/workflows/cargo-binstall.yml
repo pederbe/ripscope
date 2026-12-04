@@ -64,7 +64,7 @@ jobs:
         with:
           toolchain: stable
       - uses: ./.github/actions/cargo-download-cache
-      - uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2
+      - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2
         with:
           tool: cargo-binstall
       - name: Download the selected upstream archive
