@@ -6,6 +6,17 @@ All notable changes are recorded here. The format follows
 index format or command-line behavior, and its entry says so.
 
 ## [Unreleased]
+## [0.3.6] - 2026-12-10
+
+### Dependencies
+
+- Update ctrlc, taiki-e/install-action, undici ([#179](https://github.com/pederbe/ripscope/pull/179))
+- Update rust crate memchr to v2.8.4 ([#180](https://github.com/pederbe/ripscope/pull/180))
+- Update hotpath, serde-saphyr, serde_json, taiki-e/install-action ([#181](https://github.com/pederbe/ripscope/pull/181))
+- Update serde_json, wrangler ([#182](https://github.com/pederbe/ripscope/pull/182))
+
+[Full comparison](https://github.com/pederbe/ripscope/compare/v0.3.5...v0.3.6)
+
 ## [0.3.5] - 2026-12-04
 
 ### Dependencies
