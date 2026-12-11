@@ -126,7 +126,7 @@ jobs:
           cache-key-prefix: kache-${{ github.job }}
           cache-executables: true
           pr-comment: false
-      - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f # v2
+      - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2
         with:
           tool: git-cliff@2.14.2
       - name: Check generated current and future release notes
