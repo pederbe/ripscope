@@ -80,7 +80,12 @@ jobs:
             --pattern "$name.$FORMAT" --pattern "$name.$FORMAT.sha256"
           cd "$RUNNER_TEMP/archive"
           tr -d '\r' < "$name.$FORMAT.sha256" | sha256sum -c
-          if [ "$FORMAT" = zip ]; then unzip -q "$name.$FORMAT"; else tar -xzf "$name.$FORMAT"; fi
+          if [ "$FORMAT" = zip ]; then
+            # Use Windows' tar, which supports ZIP, instead of Git Bash's GNU tar.
+            "$(cygpath -S)/tar.exe" -xf "$name.$FORMAT"
+          else
+            tar -xzf "$name.$FORMAT"
+          fi
       - name: Verify published discovery and candidate mappings
         env:
           GITHUB_TOKEN: ${{ github.token }}
