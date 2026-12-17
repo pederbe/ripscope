@@ -148,6 +148,11 @@ const EXCEPTIONS: &[Exception] = &[
         "dependency updater glue synchronizes download metadata before CI",
     ),
     only(
+        "scripts/check.sh",
+        &["shell"],
+        "run the Rust selector and the existing local check commands",
+    ),
+    only(
         "install.sh",
         &["shell"],
         "the Linux installer runs before Ripscope or Rust is present",

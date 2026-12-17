@@ -16,6 +16,13 @@ Report suspected vulnerabilities privately through
 
 ## Build and check a change
 
+Run `bash scripts/check.sh` for local checks or add `--plan` to see the
+selection. It compares the working tree with the merge base of HEAD and
+`origin/main` (override with `CHECK_BASE`), including untracked files.
+Without a merge base it runs all checks. Every change runs the three Cargo
+checks below. Changes to tool or website inputs add the relevant checks.
+The workflow tests require jq on Unix. Platform-specific checks still apply.
+
 You need stable Rust and a C compiler for bundled SQLite. On Windows, install
 the MSVC Build Tools and Windows SDK.
 
