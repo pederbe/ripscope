@@ -6,6 +6,17 @@ All notable changes are recorded here. The format follows
 index format or command-line behavior, and its entry says so.
 
 ## [Unreleased]
+## [0.3.7] - 2026-12-17
+
+### Dependencies
+
+- Update hotpath, rusqlite, taiki-e/install-action, wrangler ([#186](https://github.com/pederbe/ripscope/pull/186))
+- Update cargo-zigbuild, serde-saphyr ([#190](https://github.com/pederbe/ripscope/pull/190))
+- Lock file maintenance ([#191](https://github.com/pederbe/ripscope/pull/191))
+- Lock file maintenance ([#194](https://github.com/pederbe/ripscope/pull/194))
+
+[Full comparison](https://github.com/pederbe/ripscope/compare/v0.3.6...v0.3.7)
+
 ## [0.3.6] - 2026-12-10
 
 ### Dependencies
