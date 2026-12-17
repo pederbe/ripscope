@@ -293,40 +293,98 @@ printf '{"success":true,"result":{"build_uuid":"fixture"}}' > "${!#}"
     }
 
     #[test]
-    fn selected_website_ci_must_succeed() {
+    fn required_ci_enforces_selected_jobs() {
+        use std::collections::BTreeSet;
         let workflow = fs::read_to_string(
             Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.github/workflows/ci.yml"),
         )
         .unwrap();
         let gate = workflow.split_once("\n  ci:\n").unwrap().1;
-        let script = gate
-            .split_once("        run: |\n")
-            .unwrap()
-            .1
+        let script = gate.split_once("        run: |\n").unwrap().1;
+        let script = script
             .lines()
             .map(|line| line.strip_prefix("          ").unwrap_or(line))
             .collect::<Vec<_>>()
             .join("\n");
-        for (event, changes, selected, website, expected) in [
-            ("pull_request", "success", "true", "success", true),
-            ("pull_request", "success", "false", "skipped", true),
-            ("pull_request", "success", "true", "skipped", false),
-            ("pull_request", "success", "true", "failure", false),
-            ("pull_request", "success", "true", "cancelled", false),
-            ("pull_request", "success", "", "skipped", false),
-            ("pull_request", "failure", "false", "skipped", false),
-            ("schedule", "skipped", "", "skipped", true),
+        let jobs = gate
+            .split_once("    needs: [")
+            .unwrap()
+            .1
+            .split_once(']')
+            .unwrap()
+            .0;
+        let run =
+            |event: &str, flags: &str, success: &str, override_result: Option<(&str, &str)>| {
+                let flags = flags.split_whitespace().collect::<BTreeSet<_>>();
+                let outputs =
+                    "code release_tools media website winget packages_repository binstall"
+                        .split_whitespace()
+                        .map(|name| format!(r#""{name}":"{}""#, flags.contains(name)))
+                        .collect::<Vec<_>>();
+                let outputs = if event == "pull_request" {
+                    outputs.join(",")
+                } else {
+                    String::new()
+                };
+                let success = success.split_whitespace().collect::<BTreeSet<_>>();
+                let data = jobs
+                    .split(", ")
+                    .map(|job| {
+                        let result = match override_result {
+                            Some((name, result)) if job == name => result,
+                            _ if success.contains(job) => "success",
+                            _ => "skipped",
+                        };
+                        let values = if job == "changes" { &outputs[..] } else { "" };
+                        format!(r#""{job}":{{"result":"{result}","outputs":{{{values}}}}}"#)
+                    })
+                    .collect::<Vec<_>>()
+                    .join(",");
+                let output = std::process::Command::new("bash")
+                    .args(["-ec", &script])
+                    .env("EVENT", event)
+                    .env(
+                        "RESULTS",
+                        if flags.contains("missing") {
+                            format!("{{{data}}}").replace("\"website\"", "\"unknown\"")
+                        } else {
+                            format!("{{{data}}}")
+                        },
+                    )
+                    .output()
+                    .unwrap();
+                output.status.success()
+            };
+        for (flags, success) in [
+            ("", "changes changelog"),
+            ("code", "changes changelog check"),
+            ("release_tools", "changes changelog check"),
+            ("website", "changes changelog website"),
+            (
+                "code website winget packages_repository binstall",
+                "changes changelog check website winget packages-repository binstall",
+            ),
         ] {
-            let result = Command::new("bash")
-                .args(["-ec", &script])
-                .env("EVENT", event)
-                .env("CHANGES_RESULT", changes)
-                .env("WEBSITE_SELECTED", selected)
-                .env("WEBSITE_RESULT", website)
-                .env("RESULTS", "success skipped")
-                .status()
-                .unwrap();
-            assert_eq!(result.success(), expected, "{event}/{selected}/{website}");
+            assert!(run("pull_request", flags, success, None), "{flags}");
+            for job in success.split_whitespace() {
+                assert!(
+                    !run("pull_request", flags, success, Some((job, "skipped"))),
+                    "{job}"
+                );
+            }
+        }
+        assert!(!run("pull_request", "missing", "changes changelog", None));
+        for result in ["failure", "cancelled", "timed_out", ""] {
+            assert!(!run(
+                "pull_request",
+                "",
+                "changes changelog",
+                Some(("check", result))
+            ));
+        }
+        for event in ["schedule", "workflow_dispatch"] {
+            assert!(run(event, "", "check binstall", None));
+            assert!(!run(event, "", "check", None));
         }
     }
 

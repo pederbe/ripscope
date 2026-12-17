@@ -209,6 +209,13 @@ jobs:
           cargo clippy --locked --all-targets --manifest-path tools/media/Cargo.toml -- -D warnings
           cargo test --locked --manifest-path tools/media/Cargo.toml
 
+      - name: Check local validation selector
+        if: runner.os == 'Linux'
+        run: |
+          bash -n scripts/check.sh
+          rustfmt --edition 2024 --check scripts/check.rs
+          rustc --edition 2024 --test scripts/check.rs -o "$RUNNER_TEMP/check-selector"
+          "$RUNNER_TEMP/check-selector"
       - name: Release tooling
         if: github.event_name != 'pull_request' || needs.changes.outputs.release_tools != 'false'
         # Product startup flags do not apply to the host tool's compiler plugins.
@@ -270,25 +277,33 @@ jobs:
     steps:
       - name: Require passing checks
         env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          RESULTS: ${{ toJSON(needs) }}
           EVENT: ${{ github.event_name }}
-          CHANGES_RESULT: ${{ needs.changes.result }}
-          WEBSITE_SELECTED: ${{ needs.changes.outputs.website }}
-          WEBSITE_RESULT: ${{ needs.website.result }}
         run: |
-          if [ "$EVENT" = pull_request ]; then
-            test "$CHANGES_RESULT" = success
-            if [ "$WEBSITE_SELECTED" = true ]; then
-              test "$WEBSITE_RESULT" = success
-            else
-              test "$WEBSITE_SELECTED" = false
-              test "$WEBSITE_RESULT" = skipped
-            fi
-          fi
-          test -n "$RESULTS"
-          for result in $RESULTS; do
-            case "$result" in
-              success|skipped) ;;
-              *) echo "A check finished with: $result"; exit 1 ;;
-            esac
-          done
+          jq -e '
+            def flag($key):
+              .changes.outputs[$key] |
+              if . == "true" then true elif . == "false" then false
+              else error("Invalid selector: \($key)") end;
+
+            (if env.EVENT == "pull_request" then
+              flag("media") as $media |
+              flag("release_tools") as $release |
+              {
+                changes: true, changelog: true,
+                check: (flag("code") or $release),
+                website: flag("website"), winget: flag("winget"),
+                "packages-repository": flag("packages_repository"),
+                binstall: flag("binstall")
+              }
+            elif env.EVENT == "schedule" or env.EVENT == "workflow_dispatch" then
+              {changes: false, changelog: false, check: true, website: false,
+               winget: false, "packages-repository": false, binstall: true}
+            else error("Unknown event") end) as $selected |
+            if keys != ($selected | keys) then error("Unexpected or missing CI jobs") else . end |
+            to_entries[] | .key as $job |
+            (if $selected[$job] then "success" else "skipped" end) as $expected |
+            if .value.result != $expected then
+              error("\($job): expected \($expected), got \(.value.result)")
+            else true end
+          ' <<< "$RESULTS"
