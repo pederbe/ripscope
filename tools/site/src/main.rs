@@ -95,6 +95,15 @@ fn run() -> Result<()> {
             return Err("site/index.html is required for the combined build".into());
         }
         copy_site(&root.join("site"), &site)?;
+        let status = Command::new("node")
+            .arg(root.join("tools/site/node_modules/@tailwindcss/cli/dist/index.mjs"))
+            .current_dir(&root)
+            .args(["-i", "tools/site/landing.css", "--minify", "-o"])
+            .arg(site.join("landing.css"))
+            .status()?;
+        if !status.success() {
+            return Err("Tailwind CSS failed".into());
+        }
         stage_installers(&root, &site)?;
         let landing = site.join("index.html");
         let page = fs::read_to_string(&landing)?;

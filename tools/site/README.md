@@ -2,17 +2,15 @@
 
 ## Landing page styles
 
-The landing page uses Tailwind CSS 4 and daisyUI 5 with the existing Ripscope
-palette. CSS is compiled at edit time and committed, so normal site builds need
-neither Node.js nor a browser-side CSS compiler. After changing landing markup,
-utilities or the theme in `tools/site/landing.css`, run:
+The build compiles `tools/site/landing.css` with Tailwind CSS and daisyUI into
+`target/site/landing.css`. Install the locked build tools before building the site.
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund --prefix tools/site
-npm run build:landing --prefix tools/site
+bash scripts/build-site.sh --dev
 ```
 
-Commit the generated `site/landing.css` with its inputs. Components and utilities
+Components and utilities
 are served locally under the existing Content Security Policy. The landing page
 uses a golden-yellow highlight against navy, with cyan as its second accent.
 The scope scan, ambient glow and update diagram animate while visible. Scroll
