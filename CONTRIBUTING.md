@@ -18,8 +18,9 @@ Report suspected vulnerabilities privately through
 Run `bash scripts/check.sh` for local checks or add `--plan` to see the
 selection. It compares the working tree with the merge base of HEAD and
 `origin/main` (override with `CHECK_BASE`), including untracked files.
-Without a merge base it runs all checks. Every change runs the three Cargo
-checks below. Changes to tool or website inputs add the relevant checks.
+Without a merge base it runs all checks. The plan lists hosted work with a
+`CI` prefix. Application checks include session diagnostics. Tool and website
+checks run when their inputs change.
 For website checks, install the locked [site tools](tools/site/README.md#landing-page-styles) first.
 The workflow tests require jq on Unix. Platform-specific checks still apply.
 

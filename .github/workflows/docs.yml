@@ -43,10 +43,7 @@ jobs:
         with:
           node-version: '26.15.1'
       - name: Check site tooling
-        run: |
-          cargo fmt --manifest-path tools/site/Cargo.toml --check
-          cargo clippy --locked --all-targets --manifest-path tools/site/Cargo.toml -- -D warnings
-          cargo test --locked --manifest-path tools/site/Cargo.toml
+        run: bash scripts/check.sh --run website
       - run: npm ci --ignore-scripts --no-audit --no-fund --prefix tools/site
       - name: Build and check links
         env:
