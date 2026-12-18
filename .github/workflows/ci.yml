@@ -120,7 +120,7 @@ jobs:
         with:
           toolchain: stable
       - uses: ./.github/actions/cargo-download-cache
-      - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029 # v1
+      - uses: kunobi-ninja/kache-action@66f8e9fa2c4dc1d4e3e1b2018a2cd8161ae41288 # v1
         with:
           version: v2.1.1
           cache-key-prefix: kache-${{ github.job }}
@@ -169,7 +169,7 @@ jobs:
       - id: cargo-downloads
         uses: ./.github/actions/cargo-download-cache
 
-      - uses: kunobi-ninja/kache-action@061011817fd04b0e460f79d6bb3c115b1fc8f029 # v1
+      - uses: kunobi-ninja/kache-action@66f8e9fa2c4dc1d4e3e1b2018a2cd8161ae41288 # v1
         with:
           version: v2.1.1
           cache-key-prefix: kache-${{ github.job }}
