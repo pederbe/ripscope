@@ -1,5 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "timezone": "Europe/Berlin",
+  "schedule": ["* * * * 2"],
+  "updateNotScheduled": true,
   "extends": [
     "config:recommended"
   ],
@@ -36,8 +39,8 @@
       "matchPackageNames": [
         "*"
       ],
-      "groupName": "daily dependencies",
-      "groupSlug": "daily-dependencies",
+      "groupName": "dependency updates",
+      "groupSlug": "dependency-updates",
       "separateMajorMinor": false
     },
     {
@@ -168,7 +171,7 @@
   },
   "lockFileMaintenance": {
     "enabled": true,
-    "schedule": ["at any time"]
+    "schedule": ["* * * * 3"]
   },
   "vulnerabilityAlerts": {
     "vulnerabilityFixStrategy": "highest"

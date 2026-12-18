@@ -47,6 +47,7 @@ jobs:
           cargo fmt --manifest-path tools/site/Cargo.toml --check
           cargo clippy --locked --all-targets --manifest-path tools/site/Cargo.toml -- -D warnings
           cargo test --locked --manifest-path tools/site/Cargo.toml
+      - run: npm ci --ignore-scripts --no-audit --no-fund --prefix tools/site
       - name: Build and check links
         env:
           CHECK_EXTERNAL: ${{ inputs.check_external }}
@@ -59,7 +60,6 @@ jobs:
         env:
           WRANGLER_SEND_METRICS: 'false'
         run: |
-          npm ci --ignore-scripts --no-audit --no-fund --prefix tools/site
           node tools/site/node_modules/wrangler/bin/wrangler.js deploy --dry-run --config wrangler.jsonc --outdir "$RUNNER_TEMP/site-dry-run"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
