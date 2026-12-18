@@ -16,13 +16,8 @@ including the maintainer's. The maintainer uses a `contrib/` branch in
 
 ## Checks
 
-Run these before opening a pull request:
-
-```sh
-cargo fmt --all --check
-cargo clippy --locked --all-targets -- -D warnings
-cargo test --locked
-```
+Run `bash scripts/check.sh` before opening a pull request. Add `--plan` to
+preview the selected checks.
 
 `cargo check --target x86_64-pc-windows-gnu --all-targets` compiles Windows-only
 code on Linux. `tests/editor/README.md` describes the Vim, Neovim and Emacs checks,
@@ -42,22 +37,12 @@ and shows both readings in a fixture.
 
 ## Decisions and terms
 
-Record a new or changed design decision as an ADR in `docs/adr/`, and add new
-terms to `GLOSSARY.md`.
+Create an ADR in `docs/adr/` only for a choice that is costly to reverse,
+surprising without context and involves a real tradeoff. Update affected
+decisions and add new terms to `GLOSSARY.md`.
 
-## Agent skills
+## Project guides
 
-### Issue tracker
-
-Issues live in GitHub Issues in `pederbe/ripscope`. Before tracker operations, read
-`docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Use the five default triage roles. Before assigning a triage state, read
-`docs/agents/triage-labels.md`.
-
-### Domain docs
-
-Use one root `GLOSSARY.md` and `docs/adr/`. Before exploring or changing domain
-behaviour, read `docs/agents/domain.md`.
+- Before working with issues in `pederbe/ripscope`, read the [tracker guide](docs/agents/issue-tracker.md).
+- Before assigning one of the five triage roles, read the [label guide](docs/agents/triage-labels.md).
+- Before exploring or changing domain behaviour, read the [domain guide](docs/agents/domain.md).
