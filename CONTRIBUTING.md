@@ -1,7 +1,6 @@
 # Contributing to Ripscope
 
 Bug reports, compatibility reports, documentation fixes and code are welcome.
-Open an issue to discuss a larger change before writing it.
 
 ## Report a problem
 
