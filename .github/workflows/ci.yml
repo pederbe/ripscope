@@ -28,10 +28,8 @@ jobs:
     name: Classify changes
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-26.04
-    permissions:
-      contents: read
-      pull-requests: read
     outputs:
+      check: ${{ steps.filter.outputs.check }}
       code: ${{ steps.filter.outputs.code }}
       release_tools: ${{ steps.filter.outputs.release_tools }}
       media: ${{ steps.filter.outputs.media }}
@@ -40,73 +38,14 @@ jobs:
       packages_repository: ${{ steps.filter.outputs.packages_repository }}
       binstall: ${{ steps.filter.outputs.binstall }}
     steps:
-      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4
-        id: filter
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          predicate-quantifier: some-with-excludes
-          filters: |
-            binstall:
-              - Cargo.toml
-              - examples/check-binstall.rs
-              - .github/actions/cargo-download-cache/action.yml
-              - .github/workflows/cargo-binstall.yml
-              - .github/workflows/ci.yml
-            media:
-              - "tools/media/**"
-            code:
-              - "**"
-              - '!docs/**'
-              - '!**/*.md'
-              - '!book.toml'
-              - '!site/**'
-              - '!tools/site/**'
-              - '!tools/release/**'
-              - '!scripts/build-site.sh'
-              - '!wrangler.jsonc'
-              - '!.gitignore'
-              - '!.github/workflows/docs.yml'
-              - '!.github/workflows/release.yml'
-              - '!.github/workflows/release-plz.yml'
-              - '!release-plz.toml'
-              - '!cliff.toml'
-              - '!.github/workflows/winget.yml'
-              - '!.github/workflows/package-repository.yml'
-              - '!.github/workflows/website-deploy.yml'
-              - '!.github/ISSUE_TEMPLATE/**'
-            release_tools:
-              - "tools/release/**"
-              - "examples/support/executable_fixture.rs"
-              - ".github/workflows/release.yml"
-              - ".github/workflows/release-plz.yml"
-              - "release-plz.toml"
-              - "cliff.toml"
-              - ".github/workflows/winget.yml"
-              - ".github/workflows/package-repository.yml"
-              - ".github/workflows/website-deploy.yml"
-              - ".github/workflows/ci.yml"
-            website:
-              - "README.md"
-              - "CONTRIBUTING.md"
-              - "GLOSSARY.md"
-              - "install.sh"
-              - "install.ps1"
-              - "GLOSSARY-MAP.md"
-              - "docs/**"
-              - "site/**"
-              - "book.toml"
-              - "wrangler.jsonc"
-              - "tools/site/**"
-              - "scripts/build-site.sh"
-              - ".github/workflows/ci.yml"
-              - ".github/workflows/docs.yml"
-              - ".github/workflows/website-deploy.yml"
-              - ".github/dependency-pins.json"
-            winget:
-              - ".github/workflows/winget.yml"
-              - "tools/release/src/winget.rs"
-            packages_repository:
-              - ".github/workflows/package-repository.yml"
-              - "tools/release/src/repository.rs"
+          fetch-depth: 0
+          persist-credentials: false
+      - id: filter
+        env:
+          CHECK_BASE: ${{ github.event.pull_request.base.sha }}
+        run: bash scripts/check.sh --github >> "$GITHUB_OUTPUT"
 
   changelog:
     if: github.event_name == 'pull_request'
@@ -148,9 +87,7 @@ jobs:
     needs: changes
     # Scheduled and manual runs skip the classification and always check.
     if: >-
-      !cancelled() &&
-      (github.event_name != 'pull_request' || needs.changes.outputs.code != 'false' ||
-       needs.changes.outputs.release_tools != 'false')
+      !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.check == 'true')
     strategy:
       fail-fast: false
       matrix:
@@ -176,21 +113,14 @@ jobs:
           cache-executables: true
           pr-comment: false
 
-      - name: Format
-        if: runner.os == 'Linux' && (github.event_name != 'pull_request' || needs.changes.outputs.code != 'false')
-        run: cargo fmt --all --check
+      - name: Test selection on full runs
+        if: runner.os == 'Linux' && github.event_name != 'pull_request'
+        run: bash scripts/check.sh --test-selector
 
-      - name: Clippy
-        if: github.event_name != 'pull_request' || needs.changes.outputs.code != 'false'
-        run: cargo clippy --locked --all-targets -- -D warnings
-
-      - name: Test
-        if: github.event_name != 'pull_request' || needs.changes.outputs.code != 'false'
-        run: cargo test --locked
-
-      - name: Session diagnostics
-        if: github.event_name != 'pull_request' || needs.changes.outputs.code != 'false'
-        run: cargo test --locked --features session-profile --test session_profile
+      - name: Application and session diagnostics
+        if: github.event_name != 'pull_request' || needs.changes.outputs.code == 'true'
+        shell: bash
+        run: bash scripts/check.sh --run application
 
       - name: Latency tooling
         # Runs only in a checkout that includes the latency tool.
@@ -204,27 +134,12 @@ jobs:
 
       - name: Media tooling
         if: github.event_name != 'pull_request' || needs.changes.outputs.media == 'true'
-        run: |
-          cargo fmt --manifest-path tools/media/Cargo.toml --check
-          cargo clippy --locked --all-targets --manifest-path tools/media/Cargo.toml -- -D warnings
-          cargo test --locked --manifest-path tools/media/Cargo.toml
-
-      - name: Check local validation selector
-        if: runner.os == 'Linux'
-        run: |
-          bash -n scripts/check.sh
-          rustfmt --edition 2024 --check scripts/check.rs
-          rustc --edition 2024 --test scripts/check.rs -o "$RUNNER_TEMP/check-selector"
-          "$RUNNER_TEMP/check-selector"
+        shell: bash
+        run: bash scripts/check.sh --run media
       - name: Release tooling
-        if: github.event_name != 'pull_request' || needs.changes.outputs.release_tools != 'false'
-        # Product startup flags do not apply to the host tool's compiler plugins.
-        env:
-          RUSTFLAGS: ''
-        run: |
-          cargo fmt --manifest-path tools/release/Cargo.toml --check
-          cargo clippy --locked --all-targets --manifest-path tools/release/Cargo.toml -- -D warnings
-          cargo test --locked --manifest-path tools/release/Cargo.toml
+        if: github.event_name != 'pull_request' || needs.changes.outputs.release_tools == 'true'
+        shell: bash
+        run: bash scripts/check.sh --run release
 
       # Only main's full Cargo checks save the shared archive cache.
       - name: Save Cargo downloads
@@ -289,9 +204,11 @@ jobs:
             (if env.EVENT == "pull_request" then
               flag("media") as $media |
               flag("release_tools") as $release |
+              flag("code") as $code |
+              if flag("check") != ($code or $release or $media) then error("Inconsistent matrix") else . end |
               {
                 changes: true, changelog: true,
-                check: (flag("code") or $release),
+                check: flag("check"),
                 website: flag("website"), winget: flag("winget"),
                 "packages-repository": flag("packages_repository"),
                 binstall: flag("binstall")
