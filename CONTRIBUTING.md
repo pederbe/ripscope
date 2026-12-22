@@ -15,8 +15,8 @@ Report suspected vulnerabilities privately through
 
 ## Build and check a change
 
-Run `bash scripts/check.sh` for local checks or add `--plan` to see the
-selection. It compares the working tree with the merge base of HEAD and
+Run `bash scripts/check.sh` before sending a change. Add `--plan` to preview
+the selection. It compares the working tree with the merge base of HEAD and
 `origin/main` (override with `CHECK_BASE`), including untracked files.
 Without a merge base it runs all checks. The plan lists hosted work with a
 `CI` prefix. Application checks include session diagnostics. Tool and website
@@ -31,14 +31,6 @@ the MSVC Build Tools and Windows SDK.
 git clone https://github.com/pederbe/ripscope.git
 cd ripscope
 cargo build --locked
-```
-
-Before sending a change, run:
-
-```sh
-cargo fmt --all --check
-cargo clippy --locked --all-targets -- -D warnings
-cargo test --locked
 ```
 
 Code, tests and tools use Rust with `unsafe` forbidden. The
