@@ -26,4 +26,6 @@ A new compatibility conclusion is complete only when its retained notes:
 - separate source-derived interpretation, observed output, and unresolved uncertainty; and
 - state the ripscope requirement as observable behavior or a documented difference.
 
-When relevant source or executable verification is unavailable, record the attempts and limitation and keep the conclusion provisional. Document the evidence for corrections and limitations. A clear correction that meets the corpus and regression checks can proceed through the normal pull request workflow. Consult the maintainer before accepting a lost correct reading, reversing a settled decision or changing displayed text or the protocol.
+When relevant source or executable verification is unavailable, record the attempts and limitation and keep the conclusion provisional. Document the evidence for corrections and limitations. A clear correction that meets the corpus and regression checks can proceed through the normal pull request workflow.
+
+If a proposal loses a correct reading, reverses a settled decision or changes displayed text or the protocol, explain the tradeoff in the pull request. The maintainer decides whether to accept it before merge.
