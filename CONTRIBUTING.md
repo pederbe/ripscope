@@ -61,8 +61,8 @@ context names, displayed text, diagnostics and exit status. Before changing
 them, check the pinned cscope reference and the known differences. Include the
 reference command and output in your pull request.
 
-Discuss a new difference in an issue with a minimal reproduction, an explanation
-of the incorrect cscope behavior and the intended answer. A Correction stays
+For a new difference, include a minimal reproduction in the pull request,
+explain why cscope is wrong and show the intended answer. A Correction stays
 local to the construct, can be switched off, and keeps a fixture showing both
 readings. It is measured on real projects. Every readable file remains indexed.
 The [quality method](docs/architecture/quality.md) and
