@@ -6,6 +6,25 @@ All notable changes are recorded here. The format follows
 index format or command-line behavior, and its entry says so.
 
 ## [Unreleased]
+## [0.3.8] - 2026-12-24
+
+### Dependencies
+
+- Lock file maintenance ([#198](https://github.com/pederbe/ripscope/pull/198))
+- Update cargo-zigbuild, notify, rustix, taiki-e/install-action, wrangler ([#205](https://github.com/pederbe/ripscope/pull/205))
+- Lock file maintenance ([#208](https://github.com/pederbe/ripscope/pull/208))
+
+### Documentation
+
+- Remove the issue prerequisite for substantial changes ([#199](https://github.com/pederbe/ripscope/pull/199))
+- Point contributors to the maintained check script ([#200](https://github.com/pederbe/ripscope/pull/200))
+- Clarify compatibility corrections and issue triage ([#201](https://github.com/pederbe/ripscope/pull/201))
+- Simplify issue triage and blocker guidance ([#202](https://github.com/pederbe/ripscope/pull/202))
+- Let contributors propose cscope differences directly in pull requests ([#206](https://github.com/pederbe/ripscope/pull/206))
+- Use the selected checks before submitting a change ([#207](https://github.com/pederbe/ripscope/pull/207))
+
+[Full comparison](https://github.com/pederbe/ripscope/compare/v0.3.7...v0.3.8)
+
 ## [0.3.7] - 2026-12-17
 
 ### Dependencies
