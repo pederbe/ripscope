@@ -6,6 +6,15 @@ All notable changes are recorded here. The format follows
 index format or command-line behavior, and its entry says so.
 
 ## [Unreleased]
+## [0.3.9] - 2026-12-31
+
+### Dependencies
+
+- Update flate2, katex, lychee, release-plz/action, serde-saphyr, taiki-e/install-action, wrangler ([#210](https://github.com/pederbe/ripscope/pull/210))
+- Lock file maintenance ([#211](https://github.com/pederbe/ripscope/pull/211))
+
+[Full comparison](https://github.com/pederbe/ripscope/compare/v0.3.8...v0.3.9)
+
 ## [0.3.8] - 2026-12-24
 
 ### Dependencies
